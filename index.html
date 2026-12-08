@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero-Tax & Max In-Hand NPS Optimizer (FY 2026–27)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+    input[type="range"].emerald-slider::-webkit-slider-thumb {
+      background: #059669;
+    }
+    input[type="range"].emerald-slider::-webkit-slider-thumb:hover {
+      background: #047857;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"].emerald-slider::-moz-range-thumb {
+      background: #059669;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- 1. Header & Locked Assumptions -->
+    <header class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold tracking-wide uppercase mb-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            India New Tax Regime • FY 2026–27 (AY 2027–28)
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            Zero-Tax &amp; Max In-Hand NPS Optimizer
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">
+            Find the exact Corporate NPS % to hit ₹0 tax without over-locking your monthly in-hand salary.
+          </p>
+        </div>
+
+        <!-- Locked Assumption Pills -->
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Employer EPF: <strong class="text-slate-900">12%</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Employee EPF: <strong class="text-slate-900">12%</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Employee NPS: <strong class="text-slate-900">0%</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+            Std Ded: <strong>₹75,000</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-medium text-indigo-800">
+            87A Rebate: <strong>≤ ₹12L</strong>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Input Control Panel -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Annual CTC Input & Slider -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="ctcInput" class="text-sm font-semibold text-slate-800">Annual CTC (Gross Package)</label>
+            <span id="ctcLakhsBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">₹14.20 Lakh</span>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-base">₹</span>
+            <input
+              id="ctcInput"
+              type="text"
+              inputmode="numeric"
+              value="14,20,000"
+              class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 font-bold text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
+              aria-label="Annual CTC in Rupees"
+            />
+          </div>
+          <input
+            id="ctcSlider"
+            type="range"
+            min="600000"
+            max="5000000"
+            step="5000"
+            value="1420000"
+            class="w-full"
+          />
+          <div class="flex justify-between text-[11px] font-medium text-slate-400">
+            <span>₹6L</span>
+            <span>₹15L</span>
+            <span>₹25L</span>
+            <span>₹35L</span>
+            <span>₹50L</span>
+          </div>
+          <!-- Quick Presets -->
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" data-ctc="1275000" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition">₹12.75L</button>
+            <button type="button" data-ctc="1420000" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition">₹14.2L</button>
+            <button type="button" data-ctc="1465000" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition">₹14.65L</button>
+            <button type="button" data-ctc="1550000" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition">₹15.5L</button>
+            <button type="button" data-ctc="2000000" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition">₹20L</button>
+            <button type="button" data-ctc="2800000" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition">₹28L</button>
+          </div>
+        </div>
+
+        <!-- Basic Salary % Slider -->
+        <div class="lg:col-span-3 space-y-3 lg:border-l lg:border-slate-100 lg:pl-6">
+          <div class="flex items-center justify-between">
+            <label for="basicSlider" class="text-sm font-semibold text-slate-800">Basic Salary %</label>
+            <span id="basicPctLabel" class="text-sm font-bold text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-lg">50%</span>
+          </div>
+          <input
+            id="basicSlider"
+            type="range"
+            min="30"
+            max="60"
+            step="1"
+            value="50"
+            class="w-full"
+          />
+          <div class="flex justify-between text-[11px] font-medium text-slate-400">
+            <span>30%</span>
+            <span>40%</span>
+            <span>50%</span>
+            <span>60%</span>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-1 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Annual Basic</span>
+              <span id="basicAmtLabel" class="font-semibold text-slate-800">₹7,10,000</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Employer EPF (12%)</span>
+              <span id="empEpfLabel" class="font-semibold text-slate-800">₹85,200</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Employee EPF (12%)</span>
+              <span id="eeEpfLabel" class="font-semibold text-slate-800">₹85,200</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Test Employer NPS % Slider -->
+        <div class="lg:col-span-4 space-y-3 lg:border-l lg:border-slate-100 lg:pl-6">
+          <div class="flex items-center justify-between gap-2">
+            <label for="npsSlider" class="text-sm font-semibold text-slate-800">Test Employer NPS %</label>
+            <button
+              id="snapOptimalBtn"
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition active:scale-95"
+            >
+              <span>✦</span> Snap to Optimal
+            </button>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span id="testNpsPctLabel" class="text-2xl font-extrabold text-emerald-700">8.4%</span>
+            <span id="testNpsAmtLabel" class="text-sm font-semibold text-slate-600">₹59,800 / yr</span>
+          </div>
+          <input
+            id="npsSlider"
+            type="range"
+            min="0"
+            max="14"
+            step="0.1"
+            value="8.4"
+            class="w-full emerald-slider"
+          />
+          <div class="flex justify-between text-[11px] font-medium text-slate-400">
+            <span>0% (None)</span>
+            <span>7%</span>
+            <span>10%</span>
+            <span>14% (Max)</span>
+          </div>
+          <p id="npsCapNote" class="text-[11px] text-slate-500 leading-relaxed">
+            u/s 80CCD(2): Up to 14% of Basic is tax-exempt (combined Employer EPF + NPS cap: ₹7.5L/yr).
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. Smart Verdict Banner -->
+    <section id="verdictBanner" class="rounded-2xl border p-4 sm:p-5 shadow-sm transition-colors duration-200">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+        <div id="verdictIcon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg font-bold"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="verdictTitle" class="text-base sm:text-lg font-bold"></h2>
+            <span id="verdictBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <p id="verdictDesc" class="text-sm mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Primary KPI Cards (Reflects currently tested NPS %) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Employer NPS -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Employer NPS</span>
+          <span id="kpiNpsPctPill" class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">0.0% of Basic</span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiNpsAnnual" class="text-2xl sm:text-3xl font-extrabold text-slate-900">₹0</div>
+          <div id="kpiNpsMonthly" class="text-xs font-medium text-slate-500 mt-1">₹0 / month</div>
+        </div>
+        <div id="kpiNpsSub" class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          Optimal for ₹0 tax: <strong class="text-slate-800">0%</strong>
+        </div>
+      </div>
+
+      <!-- KPI 2: Income Tax Payable -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Income Tax (incl. Cess)</span>
+          <span id="kpiEffRatePill" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">0.0% eff.</span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiTaxAnnual" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">₹0</div>
+          <div id="kpiTaxSaved" class="text-xs font-medium text-emerald-700 mt-1">Saves ₹0 vs 0% NPS</div>
+        </div>
+        <div id="kpiTaxableSub" class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          Taxable Income: <strong class="text-slate-800">₹0</strong>
+        </div>
+      </div>
+
+      <!-- KPI 3: Monthly In-Hand Salary -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between ring-1 ring-indigo-100">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Monthly In-Hand</span>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">Cash in Bank</span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiMonthlyInHand" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">₹0</div>
+          <div id="kpiAnnualInHand" class="text-xs font-medium text-slate-500 mt-1">₹0 / year</div>
+        </div>
+        <div id="kpiInHandSub" class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          After EPF (24% Basic), NPS &amp; Tax
+        </div>
+      </div>
+
+      <!-- KPI 4: Total Annual Wealth -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Annual Wealth</span>
+          <span id="kpiRetainedPct" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">100% of CTC</span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiTotalWealth" class="text-2xl sm:text-3xl font-extrabold text-slate-900">₹0</div>
+          <div id="kpiTotalRetirals" class="text-xs font-medium text-slate-500 mt-1">Includes ₹0 in EPF + NPS</div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          In-Hand + Both EPF + Employer NPS
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Chart + Stacked CTC Breakdown -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Dual-Line Interactive Canvas Chart -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">In-Hand Salary vs. Income Tax (0% to 14% NPS)</h3>
+            <p class="text-xs text-slate-500">Hover or tap the chart to inspect exact figures at any Employer NPS %.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded-full bg-indigo-600"></span> Annual In-Hand</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded-full bg-rose-500"></span> Income Tax</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-emerald-600"></span> Optimal NPS</span>
+          </div>
+        </div>
+        <div id="chartContainer" class="relative w-full h-72 sm:h-80 select-none">
+          <canvas id="optimizerChart" class="w-full h-full block"></canvas>
+          <!-- Floating Tooltip -->
+          <div id="chartTooltip" class="hidden pointer-events-none absolute z-10 bg-slate-900/95 text-white rounded-xl px-3.5 py-2.5 text-xs shadow-lg border border-slate-700 min-w-[180px]">
+            <div id="ttTitle" class="font-bold text-slate-200 border-b border-slate-700 pb-1 mb-1.5">NPS: 0.0%</div>
+            <div class="space-y-1">
+              <div class="flex justify-between gap-4"><span class="text-slate-400">Employer NPS:</span><span id="ttNps" class="font-semibold text-emerald-400">₹0</span></div>
+              <div class="flex justify-between gap-4"><span class="text-slate-400">Annual In-Hand:</span><span id="ttInHand" class="font-semibold text-indigo-300">₹0</span></div>
+              <div class="flex justify-between gap-4"><span class="text-slate-400">Monthly In-Hand:</span><span id="ttMonthly" class="font-semibold text-white">₹0</span></div>
+              <div class="flex justify-between gap-4"><span class="text-slate-400">Income Tax:</span><span id="ttTax" class="font-semibold text-rose-400">₹0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTC Breakdown Card -->
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Where Your CTC Goes</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Live split at your selected <strong id="breakdownNpsLabel" class="text-slate-700">0%</strong> Employer NPS.</p>
+
+          <!-- Horizontal Stacked Bar -->
+          <div class="mt-5 h-7 w-full rounded-xl overflow-hidden flex bg-slate-100 shadow-inner">
+            <div id="barInHand" class="bg-indigo-600 transition-all duration-300" style="width: 75%" title="In-Hand Salary"></div>
+            <div id="barEpf" class="bg-sky-500 transition-all duration-300" style="width: 12%" title="Total EPF"></div>
+            <div id="barNps" class="bg-emerald-500 transition-all duration-300" style="width: 8%" title="Employer NPS"></div>
+            <div id="barTax" class="bg-rose-500 transition-all duration-300" style="width: 5%" title="Income Tax"></div>
+          </div>
+
+          <!-- Breakdown Rows -->
+          <div class="mt-5 space-y-3 text-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-indigo-600"></span>
+                <span class="text-slate-700 font-medium">Annual In-Hand</span>
+              </div>
+              <div class="text-right">
+                <span id="bdInHandAmt" class="font-bold text-slate-900">₹0</span>
+                <span id="bdInHandPct" class="text-xs text-slate-400 ml-1">(0%)</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-sky-500"></span>
+                <span class="text-slate-700 font-medium">Total EPF (12% + 12%)</span>
+              </div>
+              <div class="text-right">
+                <span id="bdEpfAmt" class="font-bold text-slate-900">₹0</span>
+                <span id="bdEpfPct" class="text-xs text-slate-400 ml-1">(0%)</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>
+                <span class="text-slate-700 font-medium">Employer NPS</span>
+              </div>
+              <div class="text-right">
+                <span id="bdNpsAmt" class="font-bold text-slate-900">₹0</span>
+                <span id="bdNpsPct" class="text-xs text-slate-400 ml-1">(0%)</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-rose-500"></span>
+                <span class="text-slate-700 font-medium">Income Tax + Cess</span>
+              </div>
+              <div class="text-right">
+                <span id="bdTaxAmt" class="font-bold text-rose-600">₹0</span>
+                <span id="bdTaxPct" class="text-xs text-slate-400 ml-1">(0%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zero-Tax Ceiling Info Box -->
+        <div class="mt-6 pt-4 border-t border-slate-100">
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Zero-Tax CTC Ceiling</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span id="zeroTaxCeilingVal" class="text-lg font-extrabold text-slate-900">₹14,65,517</span>
+              <span id="zeroTaxCeilingNote" class="text-xs font-medium text-slate-500">at 50% Basic</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 3-Column Strategy Comparison Table -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Strategy Comparison: 0% vs. Optimal vs. Max 14% NPS</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Side-by-side impact on tax, monthly cash flow, and retirement wealth.</p>
+        </div>
+        <span class="text-xs font-medium text-slate-500">All tax figures include 4% Health &amp; Education Cess</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-5">Metric</th>
+              <th class="py-3.5 px-5">0% NPS <span class="block font-normal normal-case text-slate-400">No Corporate NPS</span></th>
+              <th class="py-3.5 px-5 bg-emerald-50/70 text-emerald-900 border-x border-emerald-100">
+                <div class="flex items-center gap-1.5">
+                  <span id="optColTitle">Optimal NPS</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">BEST</span>
+                </div>
+                <span id="optColSubtitle" class="block font-normal normal-case text-emerald-700 mt-0.5">Zero Tax + Max In-Hand</span>
+              </th>
+              <th class="py-3.5 px-5">Max 14% NPS <span class="block font-normal normal-case text-slate-400">Lowest Tax / Max Wealth</span></th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody" class="divide-y divide-slate-100 text-sm">
+            <!-- Populated dynamically via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer Disclaimer -->
+    <footer class="text-center text-xs text-slate-400 pb-4">
+      Calculations follow India New Tax Regime (FY 2026–27 / AY 2027–28): ₹75,000 Standard Deduction, Section 87A rebate up to ₹12,00,000 taxable income with marginal relief, 4% cess, and ₹7,50,000 combined annual tax-exempt cap on Employer EPF + Employer NPS.
+    </footer>
+
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. TAX & SALARY ENGINE (FY 2026-27 New Tax Regime)
+      // =========================================================================
+      const STD_DEDUCTION = 75000;
+      const REBATE_LIMIT = 1200000;
+      const EMP_CONTRIB_CAP = 750000;
+      const CESS_RATE = 0.04;
+
+      /**
+       * Computes slab tax before rebate/marginal relief/cess under FY 2026-27 New Regime.
+       */
+      function computeSlabTax(taxableIncome) {
+        if (taxableIncome <= 400000) return 0;
+        let tax = 0;
+        if (taxableIncome > 400000) tax += Math.min(taxableIncome - 400000, 400000) * 0.05;
+        if (taxableIncome > 800000) tax += Math.min(taxableIncome - 800000, 400000) * 0.10;
+        if (taxableIncome > 1200000) tax += Math.min(taxableIncome - 1200000, 400000) * 0.15;
+        if (taxableIncome > 1600000) tax += Math.min(taxableIncome - 1600000, 400000) * 0.20;
+        if (taxableIncome > 2000000) tax += Math.min(taxableIncome - 2000000, 400000) * 0.25;
+        if (taxableIncome > 2400000) tax += (taxableIncome - 2400000) * 0.30;
+        return tax;
+      }
+
+      /**
+       * Computes total income tax (including 87A rebate, marginal relief, and 4% cess).
+       */
+      function computeTotalTax(taxableIncome) {
+        if (taxableIncome <= REBATE_LIMIT) return 0;
+        const slabTax = computeSlabTax(taxableIncome);
+        const excessOver12L = taxableIncome - REBATE_LIMIT;
+        const taxBeforeCess = Math.min(slabTax, excessOver12L);
+        return Math.round(taxBeforeCess * (1 + CESS_RATE));
+      }
+
+      /**
+       * Evaluates complete salary & tax breakdown for a given CTC, Basic %, and Employer NPS %.
+       */
+      function evaluateScenario(ctc, basicPct, npsPct) {
+        const basic = ctc * (basicPct / 100);
+        const employerEPF = basic * 0.12;
+        const employeeEPF = basic * 0.12;
+        const employerNPS = basic * (npsPct / 100);
+
+        const totalEmpContrib = employerEPF + employerNPS;
+        const taxFreeEmpContrib = Math.min(totalEmpContrib, EMP_CONTRIB_CAP);
+        const capExceeded = totalEmpContrib > EMP_CONTRIB_CAP;
+
+        const taxableIncome = Math.max(0, ctc - taxFreeEmpContrib - STD_DEDUCTION);
+        const totalTax = computeTotalTax(taxableIncome);
+
+        const annualInHand = Math.max(0, ctc - employerEPF - employeeEPF - employerNPS - totalTax);
+        const monthlyInHand = annualInHand / 12;
+        const totalRetirals = employerEPF + employeeEPF + employerNPS;
+        const totalWealth = annualInHand + totalRetirals;
+        const effectiveTaxRate = ctc > 0 ? (totalTax / ctc) * 100 : 0;
+
+        return {
+          ctc,
+          basic,
+          basicPct,
+          npsPct,
+          employerEPF,
+          employeeEPF,
+          employerNPS,
+          taxFreeEmpContrib,
+          capExceeded,
+          taxableIncome,
+          totalTax,
+          annualInHand,
+          monthlyInHand,
+          totalRetirals,
+          totalWealth,
+          effectiveTaxRate
+        };
+      }
+
+      /**
+       * Finds the optimal Employer NPS % for Zero Tax + Maximum In-Hand.
+       */
+      function findOptimalStrategy(ctc, basicPct) {
+        const s0 = evaluateScenario(ctc, basicPct, 0);
+        const s14 = evaluateScenario(ctc, basicPct, 14);
+        const basic = s0.basic;
+
+        // Zero-tax CTC ceiling for this Basic % (assuming 12% EPF + 14% NPS <= 7.5L)
+        const rateSum = (basicPct / 100) * 0.26; // 12% EPF + 14% NPS
+        const zeroTaxCeiling = Math.floor((REBATE_LIMIT + STD_DEDUCTION) / (1 - rateSum));
+
+        // Case 1: Already zero tax at 0% NPS
+        if (s0.taxableIncome <= REBATE_LIMIT) {
+          return {
+            status: 'ALREADY_ZERO',
+            optimalNpsPct: 0,
+            optimalScenario: s0,
+            maxInHandNpsPct: 0,
+            maxInHandScenario: s0,
+            zeroTaxCeiling,
+            gapAbove12L: 0,
+            s0,
+            s14
+          };
+        }
+
+        // Case 2: Zero tax achievable with Employer NPS between 0% and 14%
+        if (s14.taxableIncome <= REBATE_LIMIT) {
+          const neededNPS = s0.taxableIncome - REBATE_LIMIT;
+          const exactPct = Math.min(14, Math.max(0, (neededNPS / basic) * 100));
+          // Round up slightly to 2 decimals to guarantee taxableIncome <= 12L
+          const optimalNpsPct = Math.min(14, Math.ceil(exactPct * 100) / 100);
+          const optimalScenario = evaluateScenario(ctc, basicPct, optimalNpsPct);
+          return {
+            status: 'ZERO_ACHIEVED',
+            optimalNpsPct,
+            optimalScenario,
+            maxInHandNpsPct: optimalNpsPct,
+            maxInHandScenario: optimalScenario,
+            zeroTaxCeiling,
+            gapAbove12L: 0,
+            s0,
+            s14
+          };
+        }
+
+        // Case 3: Above zero-tax ceiling — scan 0% to 14% in 0.1% steps to find max in-hand
+        let bestInHand = -1;
+        let maxInHandNpsPct = 0;
+        let maxInHandScenario = s0;
+        for (let p = 0; p <= 140; p++) {
+          const pct = p / 10;
+          const sc = evaluateScenario(ctc, basicPct, pct);
+          if (sc.annualInHand > bestInHand + 1) {
+            bestInHand = sc.annualInHand;
+            maxInHandNpsPct = pct;
+            maxInHandScenario = sc;
+          }
+        }
+
+        return {
+          status: 'ABOVE_CEILING',
+          optimalNpsPct: maxInHandNpsPct,
+          optimalScenario: maxInHandScenario,
+          maxInHandNpsPct,
+          maxInHandScenario,
+          zeroTaxCeiling,
+          gapAbove12L: s14.taxableIncome - REBATE_LIMIT,
+          s0,
+          s14
+        };
+      }
+
+      // =========================================================================
+      // 2. FORMATTING HELPERS
+      // =========================================================================
+      const inrFmt = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0
+      });
+
+      function fmtINR(val) {
+        return inrFmt.format(Math.round(val));
+      }
+
+      function fmtCompactINR(val) {
+        if (val >= 100000) return '₹' + (val / 100000).toFixed(2) + 'L';
+        if (val >= 1000) return '₹' + (val / 1000).toFixed(1) + 'k';
+        return fmtINR(val);
+      }
+
+      function fmtNumIN(val) {
+        return Math.round(val).toLocaleString('en-IN');
+      }
+
+      // =========================================================================
+      // 3. STATE & DOM REFERENCES
+      // =========================================================================
+      const state = {
+        ctc: 1420000,
+        basicPct: 50,
+        testNpsPct: 8.4,
+        autoSnap: true,
+        hoverPct: null
+      };
+
+      const el = {
+        ctcInput: document.getElementById('ctcInput'),
+        ctcSlider: document.getElementById('ctcSlider'),
+        ctcLakhsBadge: document.getElementById('ctcLakhsBadge'),
+        basicSlider: document.getElementById('basicSlider'),
+        basicPctLabel: document.getElementById('basicPctLabel'),
+        basicAmtLabel: document.getElementById('basicAmtLabel'),
+        empEpfLabel: document.getElementById('empEpfLabel'),
+        eeEpfLabel: document.getElementById('eeEpfLabel'),
+        npsSlider: document.getElementById('npsSlider'),
+        testNpsPctLabel: document.getElementById('testNpsPctLabel'),
+        testNpsAmtLabel: document.getElementById('testNpsAmtLabel'),
+        snapOptimalBtn: document.getElementById('snapOptimalBtn'),
+        npsCapNote: document.getElementById('npsCapNote'),
+
+        verdictBanner: document.getElementById('verdictBanner'),
+        verdictIcon: document.getElementById('verdictIcon'),
+        verdictTitle: document.getElementById('verdictTitle'),
+        verdictBadge: document.getElementById('verdictBadge'),
+        verdictDesc: document.getElementById('verdictDesc'),
+
+        kpiNpsPctPill: document.getElementById('kpiNpsPctPill'),
+        kpiNpsAnnual: document.getElementById('kpiNpsAnnual'),
+        kpiNpsMonthly: document.getElementById('kpiNpsMonthly'),
+        kpiNpsSub: document.getElementById('kpiNpsSub'),
+        kpiEffRatePill: document.getElementById('kpiEffRatePill'),
+        kpiTaxAnnual: document.getElementById('kpiTaxAnnual'),
+        kpiTaxSaved: document.getElementById('kpiTaxSaved'),
+        kpiTaxableSub: document.getElementById('kpiTaxableSub'),
+        kpiMonthlyInHand: document.getElementById('kpiMonthlyInHand'),
+        kpiAnnualInHand: document.getElementById('kpiAnnualInHand'),
+        kpiInHandSub: document.getElementById('kpiInHandSub'),
+        kpiRetainedPct: document.getElementById('kpiRetainedPct'),
+        kpiTotalWealth: document.getElementById('kpiTotalWealth'),
+        kpiTotalRetirals: document.getElementById('kpiTotalRetirals'),
+
+        breakdownNpsLabel: document.getElementById('breakdownNpsLabel'),
+        barInHand: document.getElementById('barInHand'),
+        barEpf: document.getElementById('barEpf'),
+        barNps: document.getElementById('barNps'),
+        barTax: document.getElementById('barTax'),
+        bdInHandAmt: document.getElementById('bdInHandAmt'),
+        bdInHandPct: document.getElementById('bdInHandPct'),
+        bdEpfAmt: document.getElementById('bdEpfAmt'),
+        bdEpfPct: document.getElementById('bdEpfPct'),
+        bdNpsAmt: document.getElementById('bdNpsAmt'),
+        bdNpsPct: document.getElementById('bdNpsPct'),
+        bdTaxAmt: document.getElementById('bdTaxAmt'),
+        bdTaxPct: document.getElementById('bdTaxPct'),
+        zeroTaxCeilingVal: document.getElementById('zeroTaxCeilingVal'),
+        zeroTaxCeilingNote: document.getElementById('zeroTaxCeilingNote'),
+
+        optColTitle: document.getElementById('optColTitle'),
+        optColSubtitle: document.getElementById('optColSubtitle'),
+        comparisonBody: document.getElementById('comparisonBody'),
+
+        chartContainer: document.getElementById('chartContainer'),
+        canvas: document.getElementById('optimizerChart'),
+        tooltip: document.getElementById('chartTooltip'),
+        ttTitle: document.getElementById('ttTitle'),
+        ttNps: document.getElementById('ttNps'),
+        ttInHand: document.getElementById('ttInHand'),
+        ttMonthly: document.getElementById('ttMonthly'),
+        ttTax: document.getElementById('ttTax')
+      };
+
+      // =========================================================================
+      // 4. RENDERING & UI UPDATES
+      // =========================================================================
+      let lastOptResult = null;
+      let chartGeometry = null;
+
+      function updateUI() {
+        const opt = findOptimalStrategy(state.ctc, state.basicPct);
+        lastOptResult = opt;
+
+        if (state.autoSnap) {
+          state.testNpsPct = Math.round(opt.optimalNpsPct * 10) / 10;
+          el.npsSlider.value = state.testNpsPct;
+        }
+
+        const current = evaluateScenario(state.ctc, state.basicPct, state.testNpsPct);
+
+        // Input Panel Displays
+        el.ctcLakhsBadge.textContent = '₹' + (state.ctc / 100000).toFixed(2) + ' Lakh';
+        el.basicPctLabel.textContent = state.basicPct + '%';
+        el.basicAmtLabel.textContent = fmtINR(current.basic);
+        el.empEpfLabel.textContent = fmtINR(current.employerEPF);
+        el.eeEpfLabel.textContent = fmtINR(current.employeeEPF);
+
+        el.testNpsPctLabel.textContent = state.testNpsPct.toFixed(1) + '%';
+        el.testNpsAmtLabel.textContent = fmtINR(current.employerNPS) + ' / yr';
+
+        if (current.capExceeded) {
+          el.npsCapNote.innerHTML = `<span class="text-amber-700 font-semibold">₹7.5L Cap Reached:</span> Combined Employer EPF + NPS exceeds ₹7,50,000/yr; excess is taxable.`;
+        } else {
+          el.npsCapNote.textContent = 'u/s 80CCD(2): Up to 14% of Basic is tax-exempt (combined Employer EPF + NPS cap: ₹7.5L/yr).';
+        }
+
+        // Smart Verdict Banner
+        renderVerdict(opt, current);
+
+        // KPI Cards
+        el.kpiNpsPctPill.textContent = state.testNpsPct.toFixed(1) + '% of Basic';
+        el.kpiNpsAnnual.textContent = fmtINR(current.employerNPS);
+        el.kpiNpsMonthly.textContent = fmtINR(current.employerNPS / 12) + ' / month';
+        el.kpiNpsSub.innerHTML = opt.status === 'ABOVE_CEILING'
+          ? `Max In-Hand at: <strong class="text-slate-800">${opt.maxInHandNpsPct.toFixed(1)}%</strong>`
+          : `Exact NPS for ₹0 tax: <strong class="text-emerald-700">${opt.optimalNpsPct.toFixed(2)}% (${fmtINR(opt.optimalScenario.employerNPS)})</strong>`;
+
+        el.kpiEffRatePill.textContent = current.effectiveTaxRate.toFixed(1) + '% eff.';
+        el.kpiTaxAnnual.textContent = fmtINR(current.totalTax);
+        el.kpiTaxAnnual.className = 'text-2xl sm:text-3xl font-extrabold ' + (current.totalTax === 0 ? 'text-emerald-600' : 'text-rose-600');
+        const taxSaved = Math.max(0, opt.s0.totalTax - current.totalTax);
+        el.kpiTaxSaved.textContent = taxSaved > 0 ? `Saves ${fmtINR(taxSaved)} vs 0% NPS` : 'Baseline tax (0% NPS)';
+        el.kpiTaxableSub.innerHTML = `Taxable Income: <strong class="text-slate-800">${fmtINR(current.taxableIncome)}</strong>`;
+
+        el.kpiMonthlyInHand.textContent = fmtINR(current.monthlyInHand);
+        el.kpiAnnualInHand.textContent = fmtINR(current.annualInHand) + ' / year';
+
+        const retainedPct = state.ctc > 0 ? (current.totalWealth / state.ctc) * 100 : 100;
+        el.kpiRetainedPct.textContent = retainedPct.toFixed(1) + '% of CTC';
+        el.kpiTotalWealth.textContent = fmtINR(current.totalWealth);
+        el.kpiTotalRetirals.textContent = `Includes ${fmtINR(current.totalRetirals)} in EPF + NPS`;
+
+        // Breakdown Bar
+        el.breakdownNpsLabel.textContent = state.testNpsPct.toFixed(1) + '%';
+        const epfTotal = current.employerEPF + current.employeeEPF;
+        const pInHand = (current.annualInHand / state.ctc) * 100;
+        const pEpf = (epfTotal / state.ctc) * 100;
+        const pNps = (current.employerNPS / state.ctc) * 100;
+        const pTax = (current.totalTax / state.ctc) * 100;
+
+        el.barInHand.style.width = pInHand.toFixed(2) + '%';
+        el.barEpf.style.width = pEpf.toFixed(2) + '%';
+        el.barNps.style.width = pNps.toFixed(2) + '%';
+        el.barTax.style.width = pTax.toFixed(2) + '%';
+
+        el.bdInHandAmt.textContent = fmtINR(current.annualInHand);
+        el.bdInHandPct.textContent = `(${pInHand.toFixed(1)}%)`;
+        el.bdEpfAmt.textContent = fmtINR(epfTotal);
+        el.bdEpfPct.textContent = `(${pEpf.toFixed(1)}%)`;
+        el.bdNpsAmt.textContent = fmtINR(current.employerNPS);
+        el.bdNpsPct.textContent = `(${pNps.toFixed(1)}%)`;
+        el.bdTaxAmt.textContent = fmtINR(current.totalTax);
+        el.bdTaxPct.textContent = `(${pTax.toFixed(1)}%)`;
+
+        el.zeroTaxCeilingVal.textContent = fmtINR(opt.zeroTaxCeiling);
+        el.zeroTaxCeilingNote.textContent = `at ${state.basicPct}% Basic`;
+
+        // Comparison Table
+        renderComparisonTable(opt);
+
+        // Chart
+        drawChart(opt, current);
+      }
+
+      function renderVerdict(opt, current) {
+        if (opt.status === 'ALREADY_ZERO') {
+          el.verdictBanner.className = 'rounded-2xl border p-4 sm:p-5 shadow-sm bg-emerald-50/80 border-emerald-200 text-emerald-950';
+          el.verdictIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg font-bold bg-emerald-600 text-white';
+          el.verdictIcon.textContent = '✓';
+          el.verdictTitle.textContent = 'Zero Tax Already Achieved Without NPS!';
+          el.verdictBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+          el.verdictBadge.textContent = '0% NPS Needed';
+          el.verdictDesc.innerHTML = `With ₹75,000 Standard Deduction and 12% Employer EPF (${fmtINR(opt.s0.employerEPF)}), your taxable income is <strong>${fmtINR(opt.s0.taxableIncome)}</strong> (≤ ₹12L). Keep Employer NPS at <strong>0%</strong> to maximize your monthly in-hand at <strong>${fmtINR(opt.s0.monthlyInHand)}/mo</strong>.`;
+        } else if (opt.status === 'ZERO_ACHIEVED') {
+          el.verdictBanner.className = 'rounded-2xl border p-4 sm:p-5 shadow-sm bg-emerald-50/80 border-emerald-200 text-emerald-950';
+          el.verdictIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg font-bold bg-emerald-600 text-white';
+          el.verdictIcon.textContent = '★';
+          el.verdictTitle.textContent = `Zero Tax + Max In-Hand Sweet Spot: ${opt.optimalNpsPct.toFixed(2)}% Employer NPS`;
+          el.verdictBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+          el.verdictBadge.textContent = '₹0 Tax Achieved';
+          const extraNpsWasted = opt.s14.employerNPS - opt.optimalScenario.employerNPS;
+          el.verdictDesc.innerHTML = `Contribute exactly <strong>${opt.optimalNpsPct.toFixed(2)}% of Basic (${fmtINR(opt.optimalScenario.employerNPS)}/yr)</strong> to Corporate NPS to drop taxable income to ₹12,00,000, saving <strong>${fmtINR(opt.s0.totalTax)}</strong> in tax and maximizing in-hand at <strong>${fmtINR(opt.optimalScenario.monthlyInHand)}/mo</strong>. Putting more (up to 14%) would lock an extra ${fmtINR(extraNpsWasted)}/yr with ₹0 additional tax savings.`;
+        } else {
+          el.verdictBanner.className = 'rounded-2xl border p-4 sm:p-5 shadow-sm bg-amber-50/90 border-amber-200 text-amber-950';
+          el.verdictIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg font-bold bg-amber-500 text-white';
+          el.verdictIcon.textContent = '!';
+          el.verdictTitle.textContent = 'Above Zero-Tax Ceiling — Trade-Off Zone';
+          el.verdictBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+          el.verdictBadge.textContent = `Gap: ${fmtINR(opt.gapAbove12L)} over ₹12L`;
+          const maxTaxSaved = opt.s0.totalTax - opt.s14.totalTax;
+          const inHandNote = opt.maxInHandNpsPct > 0
+            ? `Due to Marginal Relief, <strong>${opt.maxInHandNpsPct.toFixed(1)}% NPS</strong> actually maximizes your in-hand at <strong>${fmtINR(opt.maxInHandScenario.monthlyInHand)}/mo</strong>!`
+            : `For maximum monthly cash, keep NPS at <strong>0% (${fmtINR(opt.s0.monthlyInHand)}/mo)</strong>; for lowest tax & maximum wealth, choose <strong>14% NPS</strong> to save <strong>${fmtINR(maxTaxSaved)}/yr</strong> in tax.`;
+          el.verdictDesc.innerHTML = `At ${state.basicPct}% Basic, the zero-tax ceiling is <strong>${fmtINR(opt.zeroTaxCeiling)}</strong>. Even at 14% NPS, taxable income is ${fmtINR(opt.gapAbove12L)} above ₹12L. ${inHandNote}`;
+        }
+      }
+
+      function renderComparisonTable(opt) {
+        const s0 = opt.s0;
+        const sOpt = opt.optimalScenario;
+        const s14 = opt.s14;
+
+        el.optColTitle.textContent = `Optimal (${opt.optimalNpsPct.toFixed(1)}%)`;
+        el.optColSubtitle.textContent = opt.status === 'ABOVE_CEILING' ? 'Max Monthly In-Hand' : 'Zero Tax + Max In-Hand';
+
+        const rows = [
+          {
+            label: 'Employer NPS (Annual)',
+            v0: `${fmtINR(s0.employerNPS)} (0%)`,
+            vOpt: `${fmtINR(sOpt.employerNPS)} (${opt.optimalNpsPct.toFixed(1)}%)`,
+            v14: `${fmtINR(s14.employerNPS)} (14%)`
+          },
+          {
+            label: 'Taxable Income',
+            v0: fmtINR(s0.taxableIncome),
+            vOpt: fmtINR(sOpt.taxableIncome),
+            v14: fmtINR(s14.taxableIncome)
+          },
+          {
+            label: 'Income Tax (incl. 4% Cess)',
+            v0: fmtINR(s0.totalTax),
+            vOpt: fmtINR(sOpt.totalTax),
+            v14: fmtINR(s14.totalTax),
+            highlightTax: true
+          },
+          {
+            label: 'Monthly In-Hand Salary',
+            v0: fmtINR(s0.monthlyInHand),
+            vOpt: fmtINR(sOpt.monthlyInHand),
+            v14: fmtINR(s14.monthlyInHand),
+            bold: true
+          },
+          {
+            label: 'Annual In-Hand Salary',
+            v0: fmtINR(s0.annualInHand),
+            vOpt: fmtINR(sOpt.annualInHand),
+            v14: fmtINR(s14.annualInHand)
+          },
+          {
+            label: 'Total Retirals (EPF + NPS)',
+            v0: fmtINR(s0.totalRetirals),
+            vOpt: fmtINR(sOpt.totalRetirals),
+            v14: fmtINR(s14.totalRetirals)
+          },
+          {
+            label: 'Total Net Value (Wealth)',
+            v0: fmtINR(s0.totalWealth),
+            vOpt: fmtINR(sOpt.totalWealth),
+            v14: fmtINR(s14.totalWealth),
+            bold: true
+          }
+        ];
+
+        el.comparisonBody.innerHTML = rows.map(r => {
+          const weight = r.bold ? 'font-bold text-slate-900' : 'text-slate-700';
+          const taxClassOpt = r.highlightTax && sOpt.totalTax === 0 ? 'text-emerald-700 font-extrabold' : 'font-bold text-emerald-950';
+          return `
+            <tr class="hover:bg-slate-50/70 transition-colors">
+              <td class="py-3 px-5 font-medium text-slate-700">${r.label}</td>
+              <td class="py-3 px-5 ${weight}">${r.v0}</td>
+              <td class="py-3 px-5 bg-emerald-50/40 border-x border-emerald-100 ${r.highlightTax ? taxClassOpt : 'font-bold text-emerald-950'}">${r.vOpt}</td>
+              <td class="py-3 px-5 ${weight}">${r.v14}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 5. INTERACTIVE HTML5 CANVAS CHART
+      // =========================================================================
+      function drawChart(opt, current) {
+        const canvas = el.canvas;
+        const container = el.chartContainer;
+        const dpr = window.devicePixelRatio || 1;
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        if (width <= 0 || height <= 0) return;
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const pad = { top: 20, right: 62, bottom: 34, left: 66 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        // Generate 141 data points (0.0% to 14.0%)
+        const points = [];
+        let minInHand = Infinity, maxInHand = -Infinity;
+        let maxTax = 0;
+
+        for (let i = 0; i <= 140; i++) {
+          const pct = i / 10;
+          const sc = evaluateScenario(state.ctc, state.basicPct, pct);
+          points.push(sc);
+          if (sc.annualInHand < minInHand) minInHand = sc.annualInHand;
+          if (sc.annualInHand > maxInHand) maxInHand = sc.annualInHand;
+          if (sc.totalTax > maxTax) maxTax = sc.totalTax;
+        }
+
+        // Pad Y-axes cleanly
+        const inHandRange = Math.max(maxInHand - minInHand, 40000);
+        const yInMin = Math.max(0, minInHand - inHandRange * 0.25);
+        const yInMax = maxInHand + inHandRange * 0.2;
+        const yTaxMax = Math.max(maxTax * 1.18, 50000);
+
+        const xOf = (pct) => pad.left + (pct / 14) * plotW;
+        const yInOf = (val) => pad.top + plotH - ((val - yInMin) / (yInMax - yInMin)) * plotH;
+        const yTaxOf = (val) => pad.top + plotH - (val / yTaxMax) * plotH;
+
+        chartGeometry = { pad, plotW, plotH, points, xOf, yInOf, yTaxOf };
+
+        // Gridlines & Left Y-Axis (Annual In-Hand)
+        ctx.font = '500 11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const ticks = 4;
+        for (let t = 0; t <= ticks; t++) {
+          const frac = t / ticks;
+          const y = pad.top + plotH - frac * plotH;
+
+          ctx.strokeStyle = '#f1f5f9';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+
+          // Left label (In-Hand)
+          const inVal = yInMin + frac * (yInMax - yInMin);
+          ctx.fillStyle = '#4f46e5';
+          ctx.textAlign = 'right';
+          ctx.fillText(fmtCompactINR(inVal), pad.left - 8, y);
+
+          // Right label (Tax)
+          const taxVal = frac * yTaxMax;
+          ctx.fillStyle = '#e11d48';
+          ctx.textAlign = 'left';
+          ctx.fillText(fmtCompactINR(taxVal), pad.left + plotW + 8, y);
+        }
+
+        // X-Axis Labels
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let p = 0; p <= 14; p += 2) {
+          ctx.fillText(p + '%', xOf(p), pad.top + plotH + 10);
+        }
+
+        // Tax Area Fill
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), pad.top + plotH);
+        points.forEach(pt => ctx.lineTo(xOf(pt.npsPct), yTaxOf(pt.totalTax)));
+        ctx.lineTo(xOf(14), pad.top + plotH);
+        ctx.closePath();
+        const taxGrad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+        taxGrad.addColorStop(0, 'rgba(244, 63, 94, 0.16)');
+        taxGrad.addColorStop(1, 'rgba(244, 63, 94, 0.01)');
+        ctx.fillStyle = taxGrad;
+        ctx.fill();
+
+        // Tax Line (Rose)
+        ctx.beginPath();
+        points.forEach((pt, idx) => {
+          const x = xOf(pt.npsPct);
+          const y = yTaxOf(pt.totalTax);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Annual In-Hand Line (Indigo)
+        ctx.beginPath();
+        points.forEach((pt, idx) => {
+          const x = xOf(pt.npsPct);
+          const y = yInOf(pt.annualInHand);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#4f46e5';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Optimal NPS Vertical Marker
+        const optX = xOf(opt.optimalNpsPct);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(optX, pad.top);
+        ctx.lineTo(optX, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Optimal Badge on Chart
+        ctx.fillStyle = '#059669';
+        const optLabel = `Optimal ${opt.optimalNpsPct.toFixed(1)}%`;
+        const lblW = ctx.measureText(optLabel).width + 12;
+        const lblX = Math.min(Math.max(optX - lblW / 2, pad.left), pad.left + plotW - lblW);
+        ctx.beginPath();
+        ctx.roundRect(lblX, pad.top - 16, lblW, 18, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(optLabel, lblX + lblW / 2, pad.top - 7);
+
+        // Current Selected NPS Marker Dots
+        const curX = xOf(current.npsPct);
+        drawDot(ctx, curX, yInOf(current.annualInHand), '#4f46e5');
+        drawDot(ctx, curX, yTaxOf(current.totalTax), '#f43f5e');
+
+        // Hover Crosshair
+        if (state.hoverPct !== null) {
+          const hx = xOf(state.hoverPct);
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.top);
+          ctx.lineTo(hx, pad.top + plotH);
+          ctx.stroke();
+        }
+      }
+
+      function drawDot(ctx, x, y, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      // =========================================================================
+      // 6. EVENT LISTENERS
+      // =========================================================================
+      function setCTC(val) {
+        const clamped = Math.min(5000000, Math.max(600000, Math.round(val)));
+        state.ctc = clamped;
+        state.autoSnap = true;
+        el.ctcSlider.value = clamped;
+        el.ctcInput.value = fmtNumIN(clamped);
+        updateUI();
+      }
+
+      el.ctcSlider.addEventListener('input', (e) => {
+        setCTC(Number(e.target.value));
+      });
+
+      el.ctcInput.addEventListener('input', (e) => {
+        const raw = e.target.value.replace(/[^0-9]/g, '');
+        if (!raw) return;
+        const num = Number(raw);
+        if (num >= 100000 && num <= 10000000) {
+          state.ctc = num;
+          state.autoSnap = true;
+          el.ctcSlider.value = Math.min(5000000, Math.max(600000, num));
+          updateUI();
+        }
+      });
+
+      el.ctcInput.addEventListener('blur', () => {
+        el.ctcInput.value = fmtNumIN(state.ctc);
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => setCTC(Number(btn.dataset.ctc)));
+      });
+
+      el.basicSlider.addEventListener('input', (e) => {
+        state.basicPct = Number(e.target.value);
+        state.autoSnap = true;
+        updateUI();
+      });
+
+      el.npsSlider.addEventListener('input', (e) => {
+        state.autoSnap = false;
+        state.testNpsPct = Number(e.target.value);
+        updateUI();
+      });
+
+      el.snapOptimalBtn.addEventListener('click', () => {
+        state.autoSnap = true;
+        updateUI();
+      });
+
+      // Chart Hover / Touch Interactivity
+      function handleChartPointer(clientX) {
+        if (!chartGeometry || !lastOptResult) return;
+        const rect = el.canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const { pad, plotW, points } = chartGeometry;
+        const clampedX = Math.min(Math.max(x, pad.left), pad.left + plotW);
+        const pct = ((clampedX - pad.left) / plotW) * 14;
+        const idx = Math.round(pct * 10);
+        const pt = points[Math.min(140, Math.max(0, idx))];
+
+        state.hoverPct = pt.npsPct;
+        const current = evaluateScenario(state.ctc, state.basicPct, state.testNpsPct);
+        drawChart(lastOptResult, current);
+
+        el.ttTitle.textContent = `Employer NPS: ${pt.npsPct.toFixed(1)}% of Basic`;
+        el.ttNps.textContent = fmtINR(pt.employerNPS);
+        el.ttInHand.textContent = fmtINR(pt.annualInHand);
+        el.ttMonthly.textContent = fmtINR(pt.monthlyInHand) + '/mo';
+        el.ttTax.textContent = fmtINR(pt.totalTax);
+
+        el.tooltip.classList.remove('hidden');
+        const ttW = el.tooltip.offsetWidth;
+        const leftPos = (clampedX + ttW + 16 > rect.width) ? clampedX - ttW - 12 : clampedX + 12;
+        el.tooltip.style.left = Math.max(8, leftPos) + 'px';
+        el.tooltip.style.top = '12px';
+      }
+
+      el.canvas.addEventListener('mousemove', (e) => handleChartPointer(e.clientX));
+      el.canvas.addEventListener('touchstart', (e) => {
+        if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
+      }, { passive: true });
+      el.canvas.addEventListener('touchmove', (e) => {
+        if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
+      }, { passive: true });
+      el.canvas.addEventListener('mouseleave', () => {
+        state.hoverPct = null;
+        el.tooltip.classList.add('hidden');
+        if (lastOptResult) {
+          drawChart(lastOptResult, evaluateScenario(state.ctc, state.basicPct, state.testNpsPct));
+        }
+      });
+
+      // Responsive Resize Observer
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => {
+          if (lastOptResult) {
+            drawChart(lastOptResult, evaluateScenario(state.ctc, state.basicPct, state.testNpsPct));
+          }
+        }).observe(el.chartContainer);
+      }
+
+      // Initial Render
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
